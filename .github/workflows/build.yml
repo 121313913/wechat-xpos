@@ -1,0 +1,54 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build release
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify xposed metadata inside apk
+        run: |
+          set -e
+          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "APK: $apk"
+          unzip -l "$apk" | grep -E 'META-INF/xposed|classes.dex|libdexkit' || (echo "元数据缺失"; exit 1)
+          unzip -p "$apk" META-INF/xposed/module.prop
+          sha256sum "$apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wxmod-apk
+          path: app/build/outputs/apk/release/*.apk
+
+      # 打 tag（git push --tags）时才发布 Release，这样外网可以直接下载 APK
+      - name: Publish release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/release/*.apk
+          generate_release_notes: false

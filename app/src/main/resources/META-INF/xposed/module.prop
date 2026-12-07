@@ -1,0 +1,5 @@
+minApiVersion=102
+targetApiVersion=102
+staticScope=true
+autoHotReload=false
+description=微信 Hook 骨架\n配置驱动的 Dex 字符串定位 + 运行时探针\n作者：dsh
