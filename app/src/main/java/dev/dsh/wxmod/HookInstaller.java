@@ -64,8 +64,9 @@ public final class HookInstaller {
                         String key = m.getDeclaringClass().getName() + "#" + m.getName();
                         int n = hits.merge(key, 1, Integer::sum);
                         if (n <= 5) {
-                            Log.i(TAG, "hit[" + rule.id + "] " + key + " args="
-                                    + Arrays.toString(chain.getArgs()));
+                            // libxposed API 102：Chain.getArgs() 返回 List<Object>
+                            List<Object> args = chain.getArgs();
+                            Log.i(TAG, "hit[" + rule.id + "] " + key + " args=" + args);
                         }
                         if ("skip".equals(rule.mode)) {
                             return defaultValue(m.getReturnType());

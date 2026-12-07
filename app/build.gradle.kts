@@ -44,7 +44,8 @@ android {
 }
 
 dependencies {
-    // libxposed API 102 —— 与抖牛同一代框架接口（LSPosed 2.x / Vector 均认）
-    compileOnly("io.github.libxposed:api:102")
+    // libxposed API 102（Maven Central，2026-06 起有正式发布版 102.0.0）
+    compileOnly("io.github.libxposed:api:102.0.0")
+    // DexKit：dex 里按字符串反查方法用
     implementation("org.luckypray:dexkit:2.0.4")
 }
