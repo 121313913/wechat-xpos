@@ -48,4 +48,6 @@ dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
     // DexKit：dex 里按字符串反查方法用
     implementation("org.luckypray:dexkit:2.0.4")
+    // DexKit 的 pom 把 kotlin-stdlib 标成 runtime，导致 Java 侧看不到 Function1/Unit，必须显式补上
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
 }
