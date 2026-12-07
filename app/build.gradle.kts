@@ -20,6 +20,9 @@ android {
             isMinifyEnabled = false
             // 关掉资源压缩，避免 META-INF/xposed/* 被裁掉
             isShrinkResources = false
+            // 没签名 Android 装不上（会产出 app-release-unsigned.apk），
+            // CI 里用 AGP 自动生成的 debug keystore 签，够装够测
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
